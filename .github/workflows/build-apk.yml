@@ -9,7 +9,7 @@ on:
       version_name:
         description: "versionName override"
         required: false
-        default: "0.1.0"
+        default: "0.2.0"
       sync_url:
         description: "Optional .tar.gz of the source (when pushing from a phone without git credentials)"
         required: false
@@ -89,7 +89,8 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libx11-dev libxkbcommon-dev libxcursor-dev libxi-dev
+          # alsa-sys needs alsa.pc; without it cargo check fails on runner.
+          sudo apt-get install -y -qq libasound2-dev libx11-dev libxkbcommon-dev libxcursor-dev libxi-dev
 
       - name: Check workspace (desktop target)
         run: cargo check --workspace --all-targets
@@ -129,7 +130,8 @@ jobs:
 
       - name: Build APK
         env:
-          VERSION_NAME: ${{ github.event.inputs.version_name || '0.1.0' }}
+          VERSION_NAME: ${{ github.event.inputs.version_name || '0.2.0' }}
+          VERSION_CODE: ${{ github.run_number }}
         run: |
           set -euo pipefail
           export EPICX_KEY="$PWD/signing/key.pk8"
